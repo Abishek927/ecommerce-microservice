@@ -1,0 +1,93 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      # ── Route definitions ──────────────────────────────────────────────────
+      routes:
+        - id: order-service
+          uri: http://order-service:8081
+          predicates:
+            - Path=/api/orders/**
+
+        - id: inventory-service
+          uri: http://inventory-service:8082
+          predicates:
+            - Path=/api/inventory/**
+
+        - id: payment-service
+          uri: http://payment-service:8083
+          predicates:
+            - Path=/api/payments/**
+
+        - id: billing-service
+          uri: http://billing-service:8084
+          predicates:
+            - Path=/api/billing/**
+
+        - id: notification-service
+          uri: http://notification-service:8085
+          predicates:
+            - Path=/api/notifications/**
+
+      # ── Global CORS ────────────────────────────────────────────────────────
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: false
+            maxAge: 3600
+
+      # ── Default filters applied to all routes ──────────────────────────────
+      default-filters:
+        - AddResponseHeader=X-Gateway, api-gateway
+        - AddResponseHeader=X-Content-Type-Options, nosniff
+
+# ── JWT ───────────────────────────────────────────────────────────────────────
+# JWT_SECRET must be a Base64-encoded 256-bit (32-byte) key.
+# Generate one with: openssl rand -base64 32
+# CHANGE THIS in production — never use the default.
+jwt:
+  secret: ${JWT_SECRET:bXktc2VjcmV0LWtleS1mb3ItZGV2ZWxvcG1lbnQtb25seS0zMmJ5dA==}
+
+# ── Actuator / Health / Metrics ───────────────────────────────────────────────
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus, metrics, gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.ecommerce.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO
+    org.springframework.security: WARN

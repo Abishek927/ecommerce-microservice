@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Payment Confirmation</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .header { background-color: #4CAF50; color: white; padding: 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 26px; }
+        .body { padding: 30px; color: #333333; }
+        .body p { font-size: 16px; line-height: 1.6; }
+        .details-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        .details-table th, .details-table td { padding: 12px 15px; border: 1px solid #dddddd; text-align: left; }
+        .details-table th { background-color: #f0f0f0; font-weight: bold; }
+        .amount { font-size: 22px; font-weight: bold; color: #4CAF50; }
+        .footer { background-color: #f4f4f4; text-align: center; padding: 15px; font-size: 12px; color: #888888; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>&#10003; Payment Successful!</h1>
+        <p style="margin:0; font-size:14px;">Your order has been confirmed</p>
+    </div>
+    <div class="body">
+        <p>Dear Customer,</p>
+        <p>We are pleased to confirm that your payment has been successfully processed. Here are your order details:</p>
+
+        <table class="details-table">
+            <tr>
+                <th>Order ID</th>
+                <td th:text="${orderId}">ORD-12345</td>
+            </tr>
+            <tr>
+                <th>Transaction ID</th>
+                <td th:text="${transactionId}">TXN-ABCDE</td>
+            </tr>
+            <tr>
+                <th>Amount Paid</th>
+                <td class="amount">$<span th:text="${amount}">99.99</span></td>
+            </tr>
+            <tr>
+                <th>Date &amp; Time</th>
+                <td th:text="${timestamp}">01 Jan 2026 12:00:00</td>
+            </tr>
+        </table>
+
+        <p>Your order is now being prepared. You will receive further updates as your order progresses.</p>
+        <p>Thank you for shopping with us!</p>
+        <p>Best regards,<br/><strong>The E-Commerce Team</strong></p>
+    </div>
+    <div class="footer">
+        <p>This is an automated email. Please do not reply to this message.</p>
+        <p>&copy; 2026 E-Commerce Platform. All rights reserved.</p>
+    </div>
+</div>
+</body>
+</html>
