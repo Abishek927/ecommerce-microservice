@@ -9,6 +9,41 @@ spring:
     gateway:
       # ── Route definitions ──────────────────────────────────────────────────
       routes:
+        - id: order-service-docs
+          uri: http://order-service:8081
+          predicates:
+            - Path=/order-service/v3/api-docs
+          filters:
+            - RewritePath=/order-service/v3/api-docs,/v3/api-docs
+
+        - id: inventory-service-docs
+          uri: http://inventory-service:8082
+          predicates:
+            - Path=/inventory-service/v3/api-docs
+          filters:
+            - RewritePath=/inventory-service/v3/api-docs,/v3/api-docs
+
+        - id: payment-service-docs
+          uri: http://payment-service:8083
+          predicates:
+            - Path=/payment-service/v3/api-docs
+          filters:
+            - RewritePath=/payment-service/v3/api-docs,/v3/api-docs
+
+        - id: billing-service-docs
+          uri: http://billing-service:8084
+          predicates:
+            - Path=/billing-service/v3/api-docs
+          filters:
+            - RewritePath=/billing-service/v3/api-docs,/v3/api-docs
+
+        - id: notification-service-docs
+          uri: http://notification-service:8085
+          predicates:
+            - Path=/notification-service/v3/api-docs
+          filters:
+            - RewritePath=/notification-service/v3/api-docs,/v3/api-docs
+
         - id: order-service
           uri: http://order-service:8081
           predicates:
@@ -60,6 +95,24 @@ spring:
 # CHANGE THIS in production — never use the default.
 jwt:
   secret: ${JWT_SECRET:bXktc2VjcmV0LWtleS1mb3ItZGV2ZWxvcG1lbnQtb25seS0zMmJ5dA==}
+  expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+
+springdoc:
+  swagger-ui:
+    disable-swagger-default-url: true
+    urls:
+      - name: api-gateway
+        url: /v3/api-docs
+      - name: order-service
+        url: /order-service/v3/api-docs
+      - name: inventory-service
+        url: /inventory-service/v3/api-docs
+      - name: payment-service
+        url: /payment-service/v3/api-docs
+      - name: billing-service
+        url: /billing-service/v3/api-docs
+      - name: notification-service
+        url: /notification-service/v3/api-docs
 
 # ── Actuator / Health / Metrics ───────────────────────────────────────────────
 management:

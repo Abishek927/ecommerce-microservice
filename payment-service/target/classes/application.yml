@@ -41,6 +41,22 @@ kafka:
     payment-success: payment-success
     payment-failed: payment-failed
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
 logging:
   level:
     com.ecommerce: DEBUG

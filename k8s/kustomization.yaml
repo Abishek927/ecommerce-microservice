@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Kustomize entrypoint — apply everything with:
+#   kubectl apply -k k8s/
+#
+# To use ECR / a remote registry, override images:
+#   kubectl kustomize k8s/ | kubectl apply -f -
+# or edit the `images:` block below (set newName/newTag) and run kubectl apply -k.
+# ─────────────────────────────────────────────────────────────────────────────
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ecommerce
+
+resources:
+  - namespace.yaml
+  - config/secrets.yaml
+  - config/configmap.yaml
+  # Infrastructure
+  - infrastructure/zookeeper.yaml
+  - infrastructure/kafka.yaml
+  - infrastructure/postgres.yaml
+  # Microservices
+  - services/order-service.yaml
+  - services/inventory-service.yaml
+  - services/payment-service.yaml
+  - services/billing-service.yaml
+  - services/notification-service.yaml
+  - services/api-gateway.yaml
+  # Edge
+  - ingress.yaml
+  # Monitoring
+  - monitoring/prometheus.yaml
+  - monitoring/grafana.yaml
+  - monitoring/datadog-agent.yaml
+
+# ── Image overrides ───────────────────────────────────────────────────────────
+# Uncomment and set newName to your ECR registry to deploy pushed images, e.g.:
+#   newName: 123456789012.dkr.ecr.us-east-1.amazonaws.com/ecommerce/order-service
+images:
+  - name: api-gateway
+    newTag: latest
+  - name: order-service
+    newTag: latest
+  - name: inventory-service
+    newTag: latest
+  - name: payment-service
+    newTag: latest
+  - name: billing-service
+    newTag: latest
+  - name: notification-service
+    newTag: latest

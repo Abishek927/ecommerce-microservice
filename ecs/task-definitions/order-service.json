@@ -1,0 +1,112 @@
+{
+  "family": "order-service",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecommerce-ecs-execution-role",
+  "taskRoleArn":      "arn:aws:iam::ACCOUNT_ID:role/ecommerce-ecs-task-role",
+  "containerDefinitions": [
+    {
+      "name": "order-service",
+      "image": "ACCOUNT_ID.dkr.ecr.REGION.amazonaws.com/ecommerce/order-service:IMAGE_TAG",
+      "essential": true,
+      "portMappings": [
+        { "containerPort": 8081, "protocol": "tcp" }
+      ],
+      "environment": [
+        { "name": "SERVER_PORT",                       "value": "8081" },
+        { "name": "SPRING_DATASOURCE_URL",             "value": "jdbc:postgresql://RDS_ORDER_HOST:5432/orderdb" },
+        { "name": "SPRING_DATASOURCE_USERNAME",        "value": "postgres" },
+        { "name": "SPRING_DATASOURCE_PASSWORD",        "value": "REPLACE_WITH_SECRET" },
+        { "name": "SPRING_KAFKA_BOOTSTRAP_SERVERS",    "value": "MSK_BOOTSTRAP_BROKERS" },
+        { "name": "SPRING_JPA_HIBERNATE_DDL_AUTO",     "value": "update" },
+        { "name": "DD_ENV",                     "value": "ecs" },
+        { "name": "DD_SERVICE",                 "value": "order-service" },
+        { "name": "DD_VERSION",                 "value": "0.0.1" },
+        { "name": "DD_AGENT_HOST",              "value": "127.0.0.1" },
+        { "name": "DD_TRACE_AGENT_PORT",        "value": "8126" },
+        { "name": "DD_LOGS_INJECTION",          "value": "true" },
+        { "name": "DD_RUNTIME_METRICS_ENABLED", "value": "true" }
+      ],
+      "dependsOn": [
+        { "containerName": "log_router",    "condition": "START" },
+        { "containerName": "datadog-agent", "condition": "START" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awsfirelens",
+        "options": {
+          "Name":       "datadog",
+          "Host":       "http-intake.logs.us5.datadoghq.com",
+          "TLS":        "on",
+          "provider":   "ecs",
+          "dd_service": "order-service",
+          "dd_source":  "java",
+          "dd_tags":    "env:ecs"
+        },
+        "secretOptions": [
+          { "name": "apikey", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:ecommerce/datadog-api-key" }
+        ]
+      },
+      "healthCheck": {
+        "command":     ["CMD-SHELL", "wget -q --spider http://localhost:8081/actuator/health || exit 1"],
+        "interval":    15,
+        "timeout":     5,
+        "retries":     3,
+        "startPeriod": 90
+      }
+    },
+    {
+      "name": "datadog-agent",
+      "image": "public.ecr.aws/datadog/agent:7",
+      "essential": false,
+      "environment": [
+        { "name": "DD_SITE",                        "value": "us5.datadoghq.com" },
+        { "name": "ECS_FARGATE",                    "value": "true" },
+        { "name": "DD_ENV",                         "value": "ecs" },
+        { "name": "DD_APM_ENABLED",                 "value": "true" },
+        { "name": "DD_APM_NON_LOCAL_TRAFFIC",       "value": "true" },
+        { "name": "DD_DOGSTATSD_NON_LOCAL_TRAFFIC", "value": "true" }
+      ],
+      "secrets": [
+        { "name": "DD_API_KEY", "valueFrom": "arn:aws:secretsmanager:REGION:ACCOUNT_ID:secret:ecommerce/datadog-api-key" }
+      ],
+      "portMappings": [
+        { "containerPort": 8126, "protocol": "tcp" },
+        { "containerPort": 8125, "protocol": "udp" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group":         "/ecs/ecommerce/datadog-agent",
+          "awslogs-region":        "REGION",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command":     ["CMD-SHELL", "agent health"],
+        "interval":    15,
+        "timeout":     5,
+        "retries":     3,
+        "startPeriod": 60
+      }
+    },
+    {
+      "name": "log_router",
+      "image": "amazon/aws-for-fluent-bit:stable",
+      "essential": true,
+      "firelensConfiguration": {
+        "type": "fluentbit",
+        "options": { "enable-ecs-log-metadata": "true" }
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group":         "/ecs/ecommerce/firelens",
+          "awslogs-region":        "REGION",
+          "awslogs-stream-prefix": "firelens"
+        }
+      }
+    }
+  ]
+}

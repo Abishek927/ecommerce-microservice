@@ -1,0 +1,74 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# eksctl cluster config — provisions the FULL infra for the ecommerce app:
+#   • Dedicated VPC (10.0.0.0/16)
+#   • Public + private subnets across 3 Availability Zones
+#   • Internet Gateway + NAT Gateway(s) + route tables (managed by eksctl)
+#   • EKS control plane (v1.30) with OIDC/IRSA enabled
+#   • Managed node group (workers in PRIVATE subnets)
+#   • Core addons (VPC CNI, CoreDNS, kube-proxy, EBS CSI driver for PVCs)
+#
+# Deploy everything with:
+#   eksctl create cluster -f k8s/eks-cluster.yaml
+#
+# Tear down with:
+#   eksctl delete cluster -f k8s/eks-cluster.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: ecommerce-eks
+  region: us-east-1
+  version: "1.30"
+  tags:
+    project: ecommerce-microservices
+    environment: prod
+
+# ── VPC & Subnets ─────────────────────────────────────────────────────────────
+# eksctl creates a new VPC with this CIDR and automatically carves public and
+# private subnets across the AZs below, provisioning the IGW, NAT gateway(s),
+# and route tables for you.
+vpc:
+  cidr: "10.0.0.0/16"
+  clusterEndpoints:
+    publicAccess: true
+    privateAccess: true
+  nat:
+    # HighlyAvailable = one NAT gateway per AZ (production).
+    # Use "Single" to save cost in dev.
+    gateway: HighlyAvailable
+
+availabilityZones:
+  - us-east-1a
+  - us-east-1b
+  - us-east-1c
+
+# ── IAM / OIDC ────────────────────────────────────────────────────────────────
+iam:
+  withOIDC: true   # required for IRSA (ALB controller, External Secrets, etc.)
+
+# ── Managed node group (workers in private subnets) ───────────────────────────
+managedNodeGroups:
+  - name: ecommerce-nodes
+    instanceType: t3.large
+    desiredCapacity: 3
+    minSize: 2
+    maxSize: 4
+    volumeSize: 30
+    privateNetworking: true    # nodes launch in the private subnets
+    labels:
+      role: worker
+    tags:
+      nodegroup: ecommerce-nodes
+    iam:
+      withAddonPolicies:
+        autoScaler: true
+        cloudWatch: true
+        ebs: true
+
+# ── Cluster addons ────────────────────────────────────────────────────────────
+addons:
+  - name: vpc-cni
+  - name: coredns
+  - name: kube-proxy
+  - name: aws-ebs-csi-driver   # provides dynamic PVCs for Kafka/Postgres StatefulSets

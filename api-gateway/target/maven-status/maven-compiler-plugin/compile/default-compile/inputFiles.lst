@@ -1,0 +1,7 @@
+C:\ecommerce-microservices\api-gateway\src\main\java\com\ecommerce\gateway\config\SecurityConfig.java
+C:\ecommerce-microservices\api-gateway\src\main\java\com\ecommerce\gateway\filter\AuthenticationFilter.java
+C:\ecommerce-microservices\api-gateway\src\main\java\com\ecommerce\gateway\filter\LoggingFilter.java
+C:\ecommerce-microservices\api-gateway\src\main\java\com\ecommerce\gateway\util\JwtUtil.java
+C:\ecommerce-microservices\api-gateway\src\main\java\com\ecommerce\gateway\config\SwaggerConfig.java
+C:\ecommerce-microservices\api-gateway\src\main\java\com\ecommerce\gateway\ApiGatewayApplication.java
+C:\ecommerce-microservices\api-gateway\src\main\java\com\ecommerce\gateway\controller\AuthController.java
