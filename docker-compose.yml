@@ -21,13 +21,13 @@ services:
     depends_on:
       - zookeeper
     ports:
-      - "9092:9092"
+      - "9096:9096"
       - "29092:29092"
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9096
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
@@ -47,7 +47,7 @@ services:
     depends_on:
       - kafka
     ports:
-      - "9000:8080"
+      - "9001:8080"
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
@@ -151,6 +151,19 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      # ─── Datadog APM ───
+      DD_AGENT_HOST: datadog-agent
+      DD_TRACE_AGENT_PORT: 8126
+      DD_ENV: local
+      DD_SERVICE: order-service
+      DD_VERSION: 0.0.1
+      DD_LOGS_INJECTION: "true"
+      DD_RUNTIME_METRICS_ENABLED: "true"
+    labels:
+      com.datadoghq.tags.service: "order-service"
+      com.datadoghq.tags.env: "local"
+      com.datadoghq.tags.version: "0.0.1"
+      com.datadoghq.ad.logs: '[{"source":"java","service":"order-service"}]'
     networks:
       - ecommerce-network
 
@@ -171,6 +184,19 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      # ─── Datadog APM ───
+      DD_AGENT_HOST: datadog-agent
+      DD_TRACE_AGENT_PORT: 8126
+      DD_ENV: local
+      DD_SERVICE: inventory-service
+      DD_VERSION: 0.0.1
+      DD_LOGS_INJECTION: "true"
+      DD_RUNTIME_METRICS_ENABLED: "true"
+    labels:
+      com.datadoghq.tags.service: "inventory-service"
+      com.datadoghq.tags.env: "local"
+      com.datadoghq.tags.version: "0.0.1"
+      com.datadoghq.ad.logs: '[{"source":"java","service":"inventory-service"}]'
     networks:
       - ecommerce-network
 
@@ -191,6 +217,19 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      # ─── Datadog APM ───
+      DD_AGENT_HOST: datadog-agent
+      DD_TRACE_AGENT_PORT: 8126
+      DD_ENV: local
+      DD_SERVICE: payment-service
+      DD_VERSION: 0.0.1
+      DD_LOGS_INJECTION: "true"
+      DD_RUNTIME_METRICS_ENABLED: "true"
+    labels:
+      com.datadoghq.tags.service: "payment-service"
+      com.datadoghq.tags.env: "local"
+      com.datadoghq.tags.version: "0.0.1"
+      com.datadoghq.ad.logs: '[{"source":"java","service":"payment-service"}]'
     networks:
       - ecommerce-network
 
@@ -211,6 +250,19 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      # ─── Datadog APM ───
+      DD_AGENT_HOST: datadog-agent
+      DD_TRACE_AGENT_PORT: 8126
+      DD_ENV: local
+      DD_SERVICE: billing-service
+      DD_VERSION: 0.0.1
+      DD_LOGS_INJECTION: "true"
+      DD_RUNTIME_METRICS_ENABLED: "true"
+    labels:
+      com.datadoghq.tags.service: "billing-service"
+      com.datadoghq.tags.env: "local"
+      com.datadoghq.tags.version: "0.0.1"
+      com.datadoghq.ad.logs: '[{"source":"java","service":"billing-service"}]'
     networks:
       - ecommerce-network
 
@@ -231,6 +283,19 @@ services:
       SPRING_MAIL_USERNAME: ${MAIL_USERNAME}
       SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD}
       MAIL_FROM: ${MAIL_FROM:-noreply@ecommerce.com}
+      # ─── Datadog APM ───
+      DD_AGENT_HOST: datadog-agent
+      DD_TRACE_AGENT_PORT: 8126
+      DD_ENV: local
+      DD_SERVICE: notification-service
+      DD_VERSION: 0.0.1
+      DD_LOGS_INJECTION: "true"
+      DD_RUNTIME_METRICS_ENABLED: "true"
+    labels:
+      com.datadoghq.tags.service: "notification-service"
+      com.datadoghq.tags.env: "local"
+      com.datadoghq.tags.version: "0.0.1"
+      com.datadoghq.ad.logs: '[{"source":"java","service":"notification-service"}]'
     networks:
       - ecommerce-network
 
@@ -252,6 +317,19 @@ services:
     environment:
       # Generate a secure key with: openssl rand -base64 32
       JWT_SECRET: ${JWT_SECRET:-bXktc2VjcmV0LWtleS1mb3ItZGV2ZWxvcG1lbnQtb25seS0zMmJ5dA==}
+      # ─── Datadog APM ───
+      DD_AGENT_HOST: datadog-agent
+      DD_TRACE_AGENT_PORT: 8126
+      DD_ENV: local
+      DD_SERVICE: api-gateway
+      DD_VERSION: 0.0.1
+      DD_LOGS_INJECTION: "true"
+      DD_RUNTIME_METRICS_ENABLED: "true"
+    labels:
+      com.datadoghq.tags.service: "api-gateway"
+      com.datadoghq.tags.env: "local"
+      com.datadoghq.tags.version: "0.0.1"
+      com.datadoghq.ad.logs: '[{"source":"java","service":"api-gateway"}]'
     networks:
       - ecommerce-network
     healthcheck:
@@ -262,13 +340,46 @@ services:
 
   # ─── Monitoring ───────────────────────────────────────────────────────────────
 
+  datadog-agent:
+    image: gcr.io/datadoghq/agent:7
+    container_name: datadog-agent
+    pid: host
+    environment:
+      DD_API_KEY: ${DD_API_KEY:?set DD_API_KEY in your .env file}
+      DD_SITE: ${DD_SITE:-us5.datadoghq.com}
+      DD_HOSTNAME: ecommerce-local
+      DD_TAGS: "env:local"
+      # APM / tracing
+      DD_APM_ENABLED: "true"
+      DD_APM_NON_LOCAL_TRAFFIC: "true"
+      # DogStatsD metrics
+      DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"
+      # Log collection from all containers
+      DD_LOGS_ENABLED: "true"
+      DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL: "true"
+      DD_LOGS_CONFIG_USE_HTTP: "true"
+      DD_LOGS_CONFIG_LOGS_DD_URL: "http-intake.logs.us5.datadoghq.com:443"
+      DD_CONTAINER_EXCLUDE: "name:datadog-agent"
+      # Infrastructure / live process monitoring
+      DD_PROCESS_AGENT_ENABLED: "true"
+    ports:
+      - "8126:8126"   # APM traces
+      - "8125:8125/udp" # DogStatsD metrics
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc/:/host/proc/:ro
+      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
+      - /opt/datadog-agent/run:/opt/datadog-agent/run:rw
+    networks:
+      - ecommerce-network
+
   prometheus:
     image: prom/prometheus:v2.50.1
     container_name: prometheus
     depends_on:
       - api-gateway
     ports:
-      - "9090:9090"
+      - "9094:9094"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
@@ -294,6 +405,7 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
     networks:
       - ecommerce-network

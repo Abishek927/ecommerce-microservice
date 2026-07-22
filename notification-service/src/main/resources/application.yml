@@ -32,6 +32,22 @@ spring:
 mail:
   from: ${MAIL_FROM:noreply@ecommerce.com}
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
 kafka:
   topics:
     payment-success: payment-success
